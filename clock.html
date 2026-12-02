@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>教學時鐘 - 內外分明旗艦版</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2088/2088617.png" type="image/x-icon">
+    <style>
+        :root {
+            --clock-size: 400px;
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --panel-bg: #ffffff;
+            --hour-color: rgba(44, 62, 80, 0.8);
+            --min-color: rgba(127, 140, 141, 0.7);
+            --minute-label-color: #27ae60;
+        }
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background: #f0f2f5; overflow: hidden;
+        }
+        .main-container { display: flex; height: 100vh; width: 100vw; }
+        
+        /* 增加邊距確保外圈數字顯示 */
+        .demo-area { flex: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f8f9fa; padding: 120px; }
+        
+        .time-display-big { font-size: 5rem; font-weight: bold; color: var(--primary); margin-bottom: 90px; display: flex; align-items: baseline; gap: 10px; }
+        .ampm-label { font-size: 2.2rem; color: var(--accent); min-width: 85px; font-weight: 800; }
+
+        /* 時鐘容器 */
+        .clock-container { 
+            position: relative; width: var(--clock-size); height: var(--clock-size); 
+            background: white; border: 18px solid var(--primary); border-radius: 50%; 
+            box-shadow: 0 15px 45px rgba(0,0,0,0.1); 
+        }
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 0.3s; }
+
+        /* 核心定位類別：利用 top 決定半徑 */
+        .label-container {
+            position: absolute; top: 0; left: 50%; width: 0; height: 50%;
+            transform-origin: bottom center; display: flex; justify-content: center;
+        }
+
+        /* 內圈小時：半徑較小 */
+        .hour-label { top: 35px; position: absolute; }
+        .hour-label span { font-size: 2.6rem; font-weight: bold; color: var(--primary); display: block; }
+
+        /* 外圈 5 分鐘：半徑最大 (徹底推到邊框外) */
+        .major-min-label { top: -65px; position: absolute; }
+        .major-min-label span { font-size: 1.8rem; font-weight: 800; color: #27ae60; display: block; text-shadow: 1px 1px 0 #fff; }
+
+        /* 外圈全部分鐘：半徑中等 (緊貼邊框外) */
+        .all-min-label { top: -35px; position: absolute; }
+        .all-min-label span { 
+            font-size: 0.85rem; font-weight: bold; color: #7f8c8d; 
+            background: #fff; border: 1px solid #ddd; padding: 1px 4px; border-radius: 4px; display: block;
+        }
+
+        /* 刻度與指針保持原樣 */
+        .tick { position: absolute; top: 0; left: 50%; width: 2px; height: 12px; background: #bdc3c7; transform-origin: 50% calc(var(--clock-size) / 2); transform: translateX(-50%); }
+        .tick.major { width: 6px; height: 22px; background: var(--primary); }
+        .hand { position: absolute; bottom: 50%; left: 50%; transform-origin: bottom center; transform: translateX(-50%); mix-blend-mode: multiply; border-radius: 20px 20px 5px 5px; }
+        .hour { width: 14px; height: 110px; background: var(--hour-color); z-index: 3; }
+        .minute { width: 10px; height: 165px; background: var(--min-color); z-index: 2; }
+        .center-dot { position: absolute; width: 20px; height: 20px; background: var(--accent); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; }
+
+        /* 控制面板內容 ... */
+        .control-panel { flex: 3; background: var(--panel-bg); box-shadow: -5px 0 15px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 10px; border-left: 1px solid #ddd; overflow-y: auto; }
+        .section-title { font-size: 1.1rem; font-weight: bold; color: var(--primary); border-left: 5px solid var(--accent); padding-left: 10px; margin: 10px 0; }
+        .control-group { display: flex; flex-direction: column; gap: 8px; background: #fdfdfd; padding: 12px; border-radius: 8px; border: 1px solid #eee; }
+        .toggle-btn { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #fff; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: 0.2s; font-weight: bold; font-size: 0.85rem; color: var(--primary); }
+        .toggle-btn.off { opacity: 0.5; background: #f8f9fa; border-style: dashed; }
+        .btn { padding: 10px; border: none; border-radius: 6px; font-size: 0.9rem; cursor: pointer; font-weight: bold; flex: 1; background: #e9ecef; color: var(--primary); border: 1px solid #ddd; }
+        .btn-primary { background: var(--primary); color: white; }
+        .format-selector { display: flex; background: #eee; border-radius: 10px; padding: 4px; gap: 4px; }
+        .format-opt { flex: 1; text-align: center; padding: 8px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; color: #666; }
+        .format-opt.active { background: white; color: #3498db; }
+        input[type="time"] { font-size: 1.5rem; padding: 5px; width: 100%; box-sizing: border-box; text-align: center; border: 2px solid #ddd; border-radius: 8px; }
+        input[type="range"] { width: 100%; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="demo-area">
+            <div class="time-display-big" id="time-text-container">
+                <span id="ampm-text" class="ampm-label" style="display:none;">AM</span>
+                <span id="time-text">10 : 10</span>
+            </div>
+            <div class="clock-container">
+                <div id="ticks-layer" class="overlay"></div>
+                <div id="min-labels-layer" class="overlay" style="opacity: 0;"></div>
+                <div id="major-min-labels-layer" class="overlay" style="opacity: 0;"></div>
+                <div id="numbers-layer" class="overlay"></div>
+                <div class="center-dot"></div>
+                <div id="hands-layer">
+                    <div id="hour-hand" class="hand hour"></div>
+                    <div id="minute-hand" class="hand minute"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="section-title">時制模式</div>
+            <div class="control-group">
+                <div class="format-selector">
+                    <div id="opt-24h" class="format-opt active" onclick="setFormat(true)">24小時制</div>
+                    <div id="opt-12h" class="format-opt" onclick="setFormat(false)">12小時制</div>
+                </div>
+            </div>
+            <div class="section-title">教學輔助 (圈外分鐘)</div>
+            <div class="control-group">
+                <div class="toggle-btn off" onclick="toggleVisibility('major-min-labels-layer', this)">顯示外圈 5分倍數</div>
+                <div class="toggle-btn off" onclick="toggleVisibility('min-labels-layer', this)">顯示外圈 全部分鐘</div>
+            </div>
+            <div class="section-title">教學模式</div>
+            <div class="control-group">
+                <div class="toggle-btn active" onclick="toggleVisibility('time-text-container', this)">顯示大數字</div>
+                <div class="toggle-btn active" onclick="toggleVisibility('numbers-layer', this)">顯示鐘面數字</div>
+                <div class="toggle-btn active" onclick="toggleVisibility('hands-layer', this)">顯示時分指針</div>
+            </div>
+            <div class="section-title">微調</div>
+            <div class="control-group">
+                <input type="range" id="speed-slider" min="0" max="60" value="0">
+                <div style="display:flex; gap:5px;"><button class="btn" onclick="adjustTime(60)">+1時</button><button class="btn" onclick="adjustTime(-60)">-1時</button><button class="btn" onclick="adjustTime(30)">+30分</button></div>
+                <div style="display:flex; gap:5px;"><button class="btn" onclick="adjustTime(5)">+5分</button><button class="btn" onclick="adjustTime(-5)">-5分</button><button class="btn" onclick="adjustTime(1)">+1分</button></div>
+            </div>
+            <div class="section-title">設定</div>
+            <div class="control-group">
+                <input type="time" id="time-input" value="10:10">
+                <button class="btn btn-primary" onclick="resetTime()" style="margin-top:5px; width:100%;">現在時間</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const hourHand = document.getElementById('hour-hand');
+        const minuteHand = document.getElementById('minute-hand');
+        const timeInput = document.getElementById('time-input');
+        const timeText = document.getElementById('time-text');
+        const ampmText = document.getElementById('ampm-text');
+        const speedSlider = document.getElementById('speed-slider');
+
+        let currentTotalMinutes = 10 * 60 + 10;
+        let lastTimestamp = 0;
+        let wasRunning = false;
+        let is24HourFormat = true;
+
+        function init() {
+            const minLabelsLayer = document.getElementById('min-labels-layer');
+            const majorMinLabelsLayer = document.getElementById('major-min-labels-layer');
+            const numbersLayer = document.getElementById('numbers-layer');
+            const ticksLayer = document.getElementById('ticks-layer');
+
+            // 產生刻度與標籤
+            for (let i = 0; i < 60; i++) {
+                const angle = i * 6;
+                
+                // 基礎刻度
+                const tick = document.createElement('div');
+                tick.className = i % 5 === 0 ? 'tick major' : 'tick';
+                tick.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+                ticksLayer.appendChild(tick);
+
+                // 全部分鐘 (1-60)
+                const labelAll = document.createElement('div');
+                labelAll.className = 'label-container';
+                labelAll.style.transform = `rotate(${angle}deg)`;
+                labelAll.innerHTML = `<div class="all-min-label"><span style="transform: rotate(-${angle}deg)">${i || 60}</span></div>`;
+                minLabelsLayer.appendChild(labelAll);
+
+                // 5分鐘倍數
+                if (i % 5 === 0) {
+                    const labelMajor = document.createElement('div');
+                    labelMajor.className = 'label-container';
+                    labelMajor.style.transform = `rotate(${angle}deg)`;
+                    labelMajor.innerHTML = `<div class="major-min-label"><span style="transform: rotate(-${angle}deg)">${i || 60}</span></div>`;
+                    majorMinLabelsLayer.appendChild(labelMajor);
+                }
+            }
+
+            // 產生小時 (1-12)
+            for (let i = 1; i <= 12; i++) {
+                const angle = i * 30;
+                const labelHour = document.createElement('div');
+                labelHour.className = 'label-container';
+                labelHour.style.transform = `rotate(${angle}deg)`;
+                labelHour.innerHTML = `<div class="hour-label"><span style="transform: rotate(-${angle}deg)">${i}</span></div>`;
+                numbersLayer.appendChild(labelHour);
+            }
+            requestAnimationFrame(animationLoop);
+        }
+
+        // 以下功能邏輯保持不變 ...
+        function setFormat(to24h) {
+            is24HourFormat = to24h;
+            document.getElementById('opt-24h').className = is24HourFormat ? 'format-opt active' : 'format-opt';
+            document.getElementById('opt-12h').className = !is24HourFormat ? 'format-opt active' : 'format-opt';
+            ampmText.style.display = is24HourFormat ? 'none' : 'inline';
+            updateView();
+        }
+        function toggleVisibility(elementId, btnElement) {
+            const target = document.getElementById(elementId);
+            target.style.opacity = (target.style.opacity === '0' || target.style.opacity === '') ? '1' : '0';
+            btnElement.classList.toggle('off');
+        }
+        function animationLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const deltaTime = (timestamp - lastTimestamp) / 1000;
+            lastTimestamp = timestamp;
+            const speed = parseFloat(speedSlider.value);
+            if (speed > 0) {
+                currentTotalMinutes += speed * deltaTime;
+                updateView();
+                wasRunning = true;
+            } else if (wasRunning) {
+                currentTotalMinutes = Math.round(currentTotalMinutes);
+                updateView();
+                syncInputBox();
+                wasRunning = false;
+            }
+            requestAnimationFrame(animationLoop);
+        }
+        function adjustTime(mins) {
+            speedSlider.value = 0;
+            currentTotalMinutes = Math.round(currentTotalMinutes) + mins;
+            updateView();
+            syncInputBox();
+        }
+        function updateView(noTransition = false) {
+            const total = currentTotalMinutes;
+            const isAuto = parseFloat(speedSlider.value) > 0;
+            const transitionStyle = (isAuto || noTransition) ? 'none' : 'transform 0.4s cubic-bezier(0.1, 0.9, 0.2, 1)';
+            minuteHand.style.transition = transitionStyle;
+            hourHand.style.transition = transitionStyle;
+            minuteHand.style.transform = `translateX(-50%) rotate(${total * 6}deg)`;
+            hourHand.style.transform = `translateX(-50%) rotate(${total * 0.5}deg)`;
+            const roundMins = Math.round(total);
+            let h24 = ((Math.floor(roundMins / 60) % 24) + 24) % 24;
+            const m = ((roundMins % 60) + 60) % 60;
+            if (is24HourFormat) {
+                timeText.innerText = `${String(h24).padStart(2, '0')} : ${String(m).padStart(2, '0')}`;
+            } else {
+                ampmText.innerText = h24 < 12 ? '上午' : '下午';
+                let h12 = h24 % 12 || 12;
+                timeText.innerText = `${String(h12).padStart(2, '0')} : ${String(m).padStart(2, '0')}`;
+            }
+        }
+        function syncInputBox() {
+            const roundMins = Math.round(currentTotalMinutes);
+            const h = ((Math.floor(roundMins / 60) % 24) + 24) % 24;
+            const m = ((roundMins % 60) + 60) % 60;
+            timeInput.value = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+        function resetTime() {
+            const now = new Date();
+            currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
+            speedSlider.value = 0;
+            updateView(true);
+            syncInputBox();
+        }
+        init();
+        updateView();
+    </script>
+</body>
+</html>
