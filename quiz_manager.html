@@ -17,7 +17,7 @@
       color: #1e293b;
     }
     .wrapper {
-      max-width: 880px;
+      max-width: 920px;
       margin: 0 auto;
     }
 
@@ -34,7 +34,7 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-    .user-info { font-weight: bold; font-size: 16px; color: #0f172a; display: flex; align-items: center; gap: 10px; }
+    .user-info { font-weight: bold; font-size: 16px; color: #0f172a; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .role-badge {
       font-size: 12px;
       padding: 3px 10px;
@@ -42,7 +42,7 @@
       background: #dbeafe;
       color: #1d4ed8;
     }
-    .nav-btns { display: flex; gap: 10px; }
+    .nav-btns { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn {
       border: none;
       padding: 9px 16px;
@@ -55,6 +55,7 @@
       align-items: center;
       gap: 6px;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-home { background: #e2e8f0; color: #334155; }
     .btn-home:hover { background: #cbd5e1; }
     .btn-blue { background: #2563eb; color: white; }
@@ -78,6 +79,18 @@
     h1 { margin: 0 0 8px 0; color: #0f172a; font-size: 24px; }
     .subtitle { color: #64748b; font-size: 14px; margin-bottom: 24px; }
 
+    /* 未分班提示框 */
+    .alert-warning {
+      background: #fef3c7;
+      border: 2px solid #fcd34d;
+      color: #92400e;
+      padding: 16px 20px;
+      border-radius: 14px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
     /* 工具列與列表 */
     .toolbar {
       display: flex;
@@ -89,7 +102,7 @@
       padding-bottom: 16px;
       border-bottom: 2px solid #f1f5f9;
     }
-    .action-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .action-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
     .quiz-list { display: grid; gap: 14px; }
     .quiz-item {
@@ -101,8 +114,9 @@
       align-items: center;
       gap: 16px;
       background: #f8fafc;
+      flex-wrap: wrap;
     }
-    .quiz-meta { flex: 1; }
+    .quiz-meta { flex: 1; min-width: 260px; }
     .quiz-issue {
       display: inline-block;
       background: #ffedd5;
@@ -112,6 +126,16 @@
       padding: 3px 10px;
       border-radius: 999px;
       margin-bottom: 6px;
+    }
+    .class-pill {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-left: 6px;
     }
     .status-pill {
       display: inline-block;
@@ -127,6 +151,17 @@
     .quiz-title { font-size: 18px; font-weight: 800; color: #1e293b; margin: 0 0 4px 0; }
     .quiz-sub { font-size: 13px; color: #64748b; }
 
+    .inline-class-select {
+      padding: 6px 10px;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      background: #eef2ff;
+      color: #3730a3;
+      cursor: pointer;
+    }
+
     /* 表單編輯區 */
     .editor-box {
       background: #f8fafc;
@@ -141,7 +176,15 @@
       gap: 14px;
       margin-bottom: 14px;
     }
-    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 2fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 700px) {
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    }
     .form-group label {
       display: block;
       font-size: 14px;
@@ -149,12 +192,13 @@
       color: #334155;
       margin-bottom: 6px;
     }
-    .form-group input[type="text"], textarea {
+    .form-group input[type="text"], .form-group select, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 14px;
+      background: #ffffff;
     }
     textarea { font-family: Consolas, Monaco, monospace; line-height: 1.5; }
     .publish-toggle {
@@ -281,20 +325,32 @@
         <span class="role-badge" id="userBadge">載入中...</span>
       </div>
       <div class="nav-btns">
-        <a href="newspaper.html" class="btn btn-home">👀 預覽學生測驗頁</a>
+        <a href="newspaper.html" class="btn btn-home">📊 檢視測驗統計</a>
         <a href="student_hub.html" class="btn btn-home">🏠 回學習樂園</a>
       </div>
     </div>
 
     <div class="card-container">
+      <!-- 未分班警告（一般老師若尚未指派班級時顯示） -->
+      <div id="unassignedAlert" class="alert-warning hidden">
+        ⚠️ 您的老師帳號目前尚未指派班級，暫時無法建立或讀取班級題庫。<br>
+        請聯繫管理員在「帳號權限管理」中為您設定所屬班級後再重新整理此頁面！
+      </div>
+
       <!-- 視圖 1：題庫清單總覽 -->
       <div id="listView">
         <h1>🛠️ 雲端題庫管理中心</h1>
-        <p class="subtitle">支援「網頁表單新增（3 或 4 選項）」與「JSON 批次匯入」，點擊狀態標籤可快速切換上下架</p>
+        <p class="subtitle" id="managerSubtitle">支援「網頁表單新增（3 或 4 選項）」與「JSON 批次匯入」，點擊狀態標籤可快速切換上下架</p>
 
         <div class="toolbar">
-          <span style="font-weight:bold; color:#475569;">共 <span id="totalQuizCount">0</span> 份測驗題組</span>
-          <div class="action-group">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <span style="font-weight:bold; color:#475569;">共 <span id="totalQuizCount">0</span> 份測驗題組</span>
+            <!-- 管理員可依班級篩選題庫 -->
+            <select id="adminListClassFilter" class="inline-class-select hidden">
+              <option value="FILTER_ALL">🔍 顯示全部班級題庫</option>
+            </select>
+          </div>
+          <div class="action-group" id="createActionGroup">
             <button class="btn btn-purple" id="btnOpenImport">📥 批次匯入題庫 (JSON)</button>
             <button class="btn btn-blue" id="btnOpenCreate">➕ 網頁新增測驗</button>
           </div>
@@ -311,7 +367,12 @@
         <p class="subtitle">填寫期數、篇名與題目，每題可自由切換 3 個或 4 個選項，並勾選正確答案（綠色圓點）</p>
 
         <div class="editor-box">
-          <div class="form-row">
+          <div class="form-row-3">
+            <!-- 管理員可選擇所屬班級；老師則顯示固定負責班級 -->
+            <div class="form-group">
+              <label for="editClassId">適用班級 *</label>
+              <select id="editClassId"></select>
+            </div>
             <div class="form-group">
               <label for="editIssue">期數標示 *</label>
               <input type="text" id="editIssue" placeholder="例如：第 1 期">
@@ -341,6 +402,13 @@
       <div id="importView" class="hidden">
         <h1>📥 批次匯入題庫 (JSON)</h1>
         <p class="subtitle">可直接上傳 .json 檔案，或貼上整理好的題庫 JSON 文字（<code>explanation</code> 答案說明為選填）</p>
+
+        <div class="editor-box" style="margin-bottom: 16px;">
+          <div class="form-group" style="margin:0;">
+            <label for="importClassId">匯入題庫的適用班級 *</label>
+            <select id="importClassId"></select>
+          </div>
+        </div>
 
         <div class="import-guide">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -395,11 +463,16 @@
     import { auth, db } from "./firebase-config.js";
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js";
     import { 
-      doc, getDoc, collection, getDocs, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp 
+      doc, getDoc, collection, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, serverTimestamp 
     } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js";
 
     let currentUser = null;
     let currentUserName = "";
+    let currentUserRole = "student";
+    let currentUserClassId = "";
+    let currentUserClassName = "";
+
+    let allClasses = []; // [{ id: "201", name: "二年一班" }, ...]
     let allQuizzes = [];
     let editingQuizId = null;
     let parsedImportData = [];
@@ -413,7 +486,6 @@
       document.getElementById(viewId).classList.remove('hidden');
     }
 
-    // 簡易 HTML 跳脫，避免題目或說明含引號時影響 input value 顯示
     function escapeHtml(str) {
       if (!str) return "";
       return String(str)
@@ -423,8 +495,15 @@
         .replace(/>/g, "&gt;");
     }
 
+    function getClassDisplayLabel(cId) {
+      if (!cId) return "⚠️ 未指定班級";
+      if (cId === "ALL") return "🌐 全校共用 (ALL)";
+      const found = allClasses.find(c => c.id === cId);
+      return found ? `🏫 ${found.name} (${found.id})` : `🏫 ${cId} 班`;
+    }
+
     // =========================================================================
-    // 1. 權限守門員（僅放行 teacher 與 admin）
+    // 1. 權限守門員與班級資料初始化（放行 teacher 與 admin）
     // =========================================================================
     onAuthStateChanged(auth, async (user) => {
       if (!user || !user.emailVerified) {
@@ -440,9 +519,9 @@
       }
 
       const userData = userSnap.data();
-      const role = userData.role || "student";
+      currentUserRole = userData.role || "student";
 
-      if (role !== "teacher" && role !== "admin") {
+      if (currentUserRole !== "teacher" && currentUserRole !== "admin") {
         alert("權限不足：只有老師或管理員可以進入題庫管理頁面。");
         window.location.href = "student_hub.html";
         return;
@@ -450,21 +529,116 @@
 
       currentUser = user;
       currentUserName = userData.name || "教師";
-      document.getElementById('userBadge').textContent = `${role === 'admin' ? '管理員' : '老師'}：${currentUserName}`;
+      currentUserClassId = userData.classId || "";
+      currentUserClassName = userData.className || (currentUserClassId ? `${currentUserClassId} 班` : "未分班");
+
       document.getElementById('mainWrapper').classList.remove('hidden');
 
-      await loadQuizzes();
+      // 載入班級主檔（classes 集合）
+      await loadClassesMaster();
+      setupRoleBasedClassSelectors();
+
+      if (currentUserRole === "admin") {
+        document.getElementById('userBadge').textContent = `管理員：${currentUserName}（全校權限）`;
+        document.getElementById('managerSubtitle').textContent = "管理員可調整任何測驗的「所屬班級」、切換上下架，或批次匯入新題庫";
+        document.getElementById('adminListClassFilter').classList.remove('hidden');
+        await loadQuizzes();
+      } else {
+        document.getElementById('userBadge').textContent = `老師：${currentUserName}（${currentUserClassName}）`;
+        if (!currentUserClassId) {
+          document.getElementById('unassignedAlert').classList.remove('hidden');
+          document.getElementById('createActionGroup').classList.add('hidden');
+          document.getElementById('quizListContainer').innerHTML = "";
+          return;
+        }
+        await loadQuizzes();
+      }
     });
 
+    // 讀取 admin.html 建立的班級集合
+    async function loadClassesMaster() {
+      try {
+        const snap = await getDocs(collection(db, "classes"));
+        allClasses = [];
+        snap.forEach(docSnap => {
+          const d = docSnap.data();
+          allClasses.push({
+            id: docSnap.id,
+            name: d.name || `${docSnap.id} 班`
+          });
+        });
+        allClasses.sort((a, b) => a.id.localeCompare(b.id, 'zh-TW', { numeric: true }));
+      } catch (e) {
+        console.warn("讀取 classes 集合失敗：", e);
+      }
+    }
+
+    // 依角色初始化「編輯器」與「匯入頁」及「列表篩選」的班級下拉選單
+    function setupRoleBasedClassSelectors() {
+      const editSel = document.getElementById('editClassId');
+      const importSel = document.getElementById('importClassId');
+      const filterSel = document.getElementById('adminListClassFilter');
+
+      if (currentUserRole === "admin") {
+        // 管理員可選擇全校共用 (ALL) 或任何已建立的班級
+        const buildAdminOpts = () => {
+          let html = `<option value="ALL">🌐 全校 / 全年級共用 (ALL)</option>`;
+          allClasses.forEach(cls => {
+            html += `<option value="${escapeHtml(cls.id)}">🏫 ${escapeHtml(cls.name)} (${escapeHtml(cls.id)})</option>`;
+          });
+          return html;
+        };
+
+        editSel.innerHTML = buildAdminOpts();
+        editSel.disabled = false;
+
+        importSel.innerHTML = buildAdminOpts();
+        importSel.disabled = false;
+
+        // 列表篩選選單
+        filterSel.innerHTML = `
+          <option value="FILTER_ALL">🔍 顯示全部班級題庫</option>
+          <option value="ALL">🌐 僅看全校共用 (ALL)</option>
+          <option value="UNASSIGNED">⚠️ 僅看尚未指定班級（舊題庫）</option>
+        `;
+        allClasses.forEach(cls => {
+          const opt = document.createElement('option');
+          opt.value = cls.id;
+          opt.textContent = `🏫 ${cls.name} (${cls.id})`;
+          filterSel.appendChild(opt);
+        });
+        filterSel.addEventListener('change', renderQuizList);
+      } else {
+        // 一般老師固定為自己負責的班級
+        const singleHtml = `<option value="${escapeHtml(currentUserClassId)}">🏫 ${escapeHtml(currentUserClassName)}</option>`;
+        editSel.innerHTML = singleHtml;
+        editSel.disabled = true;
+
+        importSel.innerHTML = singleHtml;
+        importSel.disabled = true;
+      }
+    }
+
     // =========================================================================
-    // 2. 讀取與渲染題庫列表
+    // 2. 讀取與渲染題庫列表（含管理員直接調整測驗所屬班級功能）
     // =========================================================================
     async function loadQuizzes() {
       const container = document.getElementById('quizListContainer');
       container.innerHTML = `<div style="text-align:center; padding:24px; color:#64748b;">正在讀取雲端題庫...</div>`;
 
       try {
-        const snap = await getDocs(collection(db, "newspaper_quizzes"));
+        let snap;
+        if (currentUserRole === "admin") {
+          snap = await getDocs(collection(db, "newspaper_quizzes"));
+        } else {
+          // 嚴格配合 Firestore 安全規則：老師僅查詢自己班級與全校共用題庫
+          const q = query(
+            collection(db, "newspaper_quizzes"),
+            where("classId", "in", [currentUserClassId, "ALL"])
+          );
+          snap = await getDocs(q);
+        }
+
         allQuizzes = [];
         snap.forEach(docSnap => {
           allQuizzes.push({ id: docSnap.id, ...docSnap.data() });
@@ -476,48 +650,121 @@
           return timeB - timeA;
         });
 
-        document.getElementById('totalQuizCount').textContent = allQuizzes.length;
         renderQuizList();
       } catch (error) {
         console.error("讀取題庫失敗：", error);
         container.innerHTML = `
           <div style="color:#b91c1c; background:#fee2e2; padding:16px; border-radius:12px; text-align:center;">
             <strong>讀取失敗：${error.message}</strong><br>
-            <span style="font-size:13px;">請確認 Firebase Console 的 Firestore 安全規則已包含 newspaper_quizzes 並已點擊「發布」。</span>
+            <span style="font-size:13px;">請確認 Firestore 安全規則已包含班級權限設定並已發布。</span>
           </div>`;
       }
     }
 
+    function buildInlineAdminClassOptions(currentQuizClassId) {
+      const val = currentQuizClassId || "";
+      let html = `<option value="" ${val === "" ? "selected" : ""}>⚠️ 未指定班級</option>`;
+      html += `<option value="ALL" ${val === "ALL" ? "selected" : ""}>🌐 全校共用 (ALL)</option>`;
+
+      let found = (val === "" || val === "ALL");
+      allClasses.forEach(cls => {
+        const isSel = (cls.id === val);
+        if (isSel) found = true;
+        html += `<option value="${escapeHtml(cls.id)}" ${isSel ? "selected" : ""}>🏫 ${escapeHtml(cls.name)} (${escapeHtml(cls.id)})</option>`;
+      });
+
+      if (!found && val) {
+        html += `<option value="${escapeHtml(val)}" selected>🏫 ${escapeHtml(val)} (未建檔舊代碼)</option>`;
+      }
+      return html;
+    }
+
     function renderQuizList() {
       const container = document.getElementById('quizListContainer');
-      if (allQuizzes.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding:32px; color:#64748b; background:#f8fafc; border-radius:12px; border:2px dashed #cbd5e1;">目前還沒有任何題庫喔！請點擊右上方「<strong>➕ 網頁新增測驗</strong>」或「<strong>📥 批次匯入題庫</strong>」建立第一份測驗。</div>`;
+      const filterVal = (currentUserRole === "admin")
+        ? document.getElementById('adminListClassFilter').value
+        : "FILTER_ALL";
+
+      const displayList = allQuizzes.filter(qz => {
+        const cId = qz.classId || "";
+        if (filterVal === "FILTER_ALL") return true;
+        if (filterVal === "UNASSIGNED") return cId === "";
+        return cId === filterVal;
+      });
+
+      document.getElementById('totalQuizCount').textContent = displayList.length;
+
+      if (displayList.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:32px; color:#64748b; background:#f8fafc; border-radius:12px; border:2px dashed #cbd5e1;">目前沒有符合條件的題庫喔！請點擊右上方「<strong>➕ 網頁新增測驗</strong>」或「<strong>📥 批次匯入題庫</strong>」建立測驗。</div>`;
         return;
       }
 
       container.innerHTML = "";
-      allQuizzes.forEach(quiz => {
+      displayList.forEach(quiz => {
         const isPub = quiz.published === true;
         const qCount = quiz.questions ? quiz.questions.length : 0;
+        const quizClassId = quiz.classId || "";
+        const canModify = (currentUserRole === "admin") || (quizClassId === currentUserClassId);
 
         const item = document.createElement('div');
         item.className = "quiz-item";
         item.innerHTML = `
           <div class="quiz-meta">
-            <span class="quiz-issue">${escapeHtml(quiz.issue) || "未設定期數"}</span>
-            <span class="status-pill ${isPub ? 'pill-published' : 'pill-draft'} btn-toggle-pub" data-id="${quiz.id}" title="點擊快速切換發布狀態">
-              ${isPub ? '✅ 已發布（點擊下架）' : '📝 草稿（點擊發布）'}
-            </span>
-            <h3 class="quiz-title">${escapeHtml(quiz.title) || "未命名測驗"}</h3>
+            <div>
+              <span class="quiz-issue">${escapeHtml(quiz.issue) || "未設定期數"}</span>
+              ${currentUserRole === "admin" 
+                ? `<select class="inline-class-select btn-change-quiz-class" data-id="${quiz.id}" title="管理員可直接調整此測驗所屬班級">
+                     ${buildInlineAdminClassOptions(quizClassId)}
+                   </select>`
+                : `<span class="class-pill">${escapeHtml(getClassDisplayLabel(quizClassId))}</span>`
+              }
+              <span class="status-pill ${isPub ? 'pill-published' : 'pill-draft'} ${canModify ? 'btn-toggle-pub' : ''}" data-id="${quiz.id}" title="${canModify ? '點擊快速切換發布狀態' : '全校共用題庫'}">
+                ${isPub ? '✅ 已發布' : '📝 草稿'}
+              </span>
+            </div>
+            <h3 class="quiz-title" style="margin-top:6px;">${escapeHtml(quiz.title) || "未命名測驗"}</h3>
             <div class="quiz-sub">共 ${qCount} 題選擇題 ｜ 建立者：${escapeHtml(quiz.createdByName) || "教師"}</div>
           </div>
           <div class="action-group">
-            <button class="btn btn-blue btn-edit" data-id="${quiz.id}">✏️ 編輯</button>
-            <button class="btn btn-danger btn-delete" data-id="${quiz.id}">🗑️ 刪除</button>
+            ${canModify ? `
+              <button class="btn btn-blue btn-edit" data-id="${quiz.id}">✏️ 編輯</button>
+              <button class="btn btn-danger btn-delete" data-id="${quiz.id}">🗑️ 刪除</button>
+            ` : `<span style="font-size:12px; color:#64748b;">（全校共用題庫，僅管理員可修改）</span>`}
           </div>
         `;
         container.appendChild(item);
       });
+
+      // 管理員直接在列表切換測驗所屬班級（原地無閃爍更新）
+      if (currentUserRole === "admin") {
+        document.querySelectorAll('.btn-change-quiz-class').forEach(sel => {
+          sel.addEventListener('change', async () => {
+            const targetId = sel.dataset.id;
+            const newClassId = sel.value;
+            const prevScrollY = window.scrollY;
+            sel.disabled = true;
+
+            try {
+              await updateDoc(doc(db, "newspaper_quizzes", targetId), {
+                classId: newClassId,
+                updatedAt: serverTimestamp()
+              });
+
+              // 直接更新本地記憶體陣列中的資料，避免整頁重抓造成畫面高度歸零跳動
+              const targetQuiz = allQuizzes.find(q => q.id === targetId);
+              if (targetQuiz) {
+                targetQuiz.classId = newClassId;
+              }
+
+              renderQuizList();
+              window.scrollTo(0, prevScrollY);
+            } catch (err) {
+              alert("調整測驗班級失敗：" + err.message);
+              sel.disabled = false;
+            }
+          });
+        });
+      }
 
       document.querySelectorAll('.btn-toggle-pub').forEach(pill => {
         pill.addEventListener('click', async () => {
@@ -550,7 +797,7 @@
     }
 
     // =========================================================================
-    // 3. 網頁表單新增 / 編輯邏輯（支援 3/4 選項與選填答案說明）
+    // 3. 網頁表單新增 / 編輯邏輯（支援班級指派、3/4 選項與選填答案說明）
     // =========================================================================
     document.getElementById('btnOpenCreate').addEventListener('click', () => openEditor(null));
     document.getElementById('btnCancelEdit').addEventListener('click', () => switchView('listView'));
@@ -561,6 +808,22 @@
       document.getElementById('editIssue').value = quizObj ? quizObj.issue : "";
       document.getElementById('editTitle').value = quizObj ? quizObj.title : "";
       document.getElementById('editPublished').checked = quizObj ? (quizObj.published === true) : true;
+
+      // 設定編輯器內的班級選單初始值
+      const editClassSel = document.getElementById('editClassId');
+      if (currentUserRole === "admin") {
+        const qClass = (quizObj && quizObj.classId) ? quizObj.classId : "ALL";
+        // 若該舊題庫有不在選單內的代碼，動態補上避免遺失
+        if (![...editClassSel.options].some(o => o.value === qClass) && qClass) {
+          const extraOpt = document.createElement('option');
+          extraOpt.value = qClass;
+          extraOpt.textContent = `🏫 ${qClass} (舊代碼)`;
+          editClassSel.appendChild(extraOpt);
+        }
+        editClassSel.value = qClass;
+      } else {
+        editClassSel.value = currentUserClassId;
+      }
 
       const qContainer = document.getElementById('editorQuestionsContainer');
       qContainer.innerHTML = "";
@@ -663,10 +926,17 @@
     document.getElementById('btnAddQuestion').addEventListener('click', () => addQuestionCard(null));
 
     document.getElementById('btnSaveQuiz').addEventListener('click', async () => {
+      const targetClassId = (currentUserRole === "admin")
+        ? document.getElementById('editClassId').value
+        : currentUserClassId;
       const issue = document.getElementById('editIssue').value.trim();
       const title = document.getElementById('editTitle').value.trim();
       const published = document.getElementById('editPublished').checked;
 
+      if (!targetClassId) {
+        alert("請選擇適用班級！");
+        return;
+      }
       if (!issue || !title) {
         alert("請填寫「期數標示」與「文章篇名」！");
         return;
@@ -701,7 +971,7 @@
           q: qText,
           options: optionsArr,
           answer: checkedRadio ? parseInt(checkedRadio.value, 10) : 0,
-          explanation: explanationVal // 選填欄位，未填時為空字串 ""
+          explanation: explanationVal
         });
       }
 
@@ -711,6 +981,7 @@
 
       try {
         const payload = {
+          classId: targetClassId,
           issue,
           title,
           published,
@@ -739,12 +1010,15 @@
     });
 
     // =========================================================================
-    // 4. JSON 批次匯入邏輯（支援每題 3 或 4 個選項與選填 explanation）
+    // 4. JSON 批次匯入邏輯（支援班級指派、3/4 選項與選填 explanation）
     // =========================================================================
     document.getElementById('btnOpenImport').addEventListener('click', () => {
       document.getElementById('jsonFileInput').value = "";
       document.getElementById('jsonTextInput').value = "";
       document.getElementById('importPreviewBox').classList.add('hidden');
+      if (currentUserRole === "admin") {
+        document.getElementById('importClassId').value = "ALL";
+      }
       parsedImportData = [];
       switchView('importView');
     });
@@ -809,6 +1083,10 @@
         return;
       }
 
+      const selectedImportClass = (currentUserRole === "admin")
+        ? document.getElementById('importClassId').value
+        : currentUserClassId;
+
       try {
         const rawObj = JSON.parse(rawText);
         const list = Array.isArray(rawObj) ? rawObj : [rawObj];
@@ -839,7 +1117,13 @@
             };
           });
 
+          // 管理員若在 JSON 裡未指定 classId，則採用上方下拉選單的班級；老師強制使用自己班級
+          const finalClassId = (currentUserRole === "admin")
+            ? (item.classId ? String(item.classId).trim() : selectedImportClass)
+            : currentUserClassId;
+
           return {
+            classId: finalClassId,
             issue: String(item.issue).trim(),
             title: String(item.title).trim(),
             published: item.published !== false,
@@ -852,7 +1136,7 @@
         previewListEl.innerHTML = "";
         validatedList.forEach(item => {
           const li = document.createElement('li');
-          li.innerHTML = `<strong>[${escapeHtml(item.issue)}] ${escapeHtml(item.title)}</strong>（共 ${item.questions.length} 題，狀態：${item.published ? '立即發布' : '草稿'}）`;
+          li.innerHTML = `<strong>[${escapeHtml(item.issue)}] ${escapeHtml(item.title)}</strong>（適用：${escapeHtml(getClassDisplayLabel(item.classId))}，共 ${item.questions.length} 題，狀態：${item.published ? '立即發布' : '草稿'}）`;
           previewListEl.appendChild(li);
         });
 

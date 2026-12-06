@@ -3,300 +3,636 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>帳號權限管理後台</title>
+  <title>管理員後台 - 班級建立與師生分派</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
     body {
       margin: 0;
-      background-color: #f3f4f6;
-      padding: 24px 16px;
-      color: #1f2937;
+      min-height: 100vh;
+      background-color: #f1f5f9;
+      padding: 20px 16px;
+      color: #1e293b;
     }
-    .container {
-      max-width: 860px;
+    .wrapper {
+      max-width: 1080px;
       margin: 0 auto;
-      background: #ffffff;
-      border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      padding: 28px;
     }
-    .header {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid #e5e7eb;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
+      background: #ffffff;
+      padding: 14px 22px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin-bottom: 22px;
       flex-wrap: wrap;
       gap: 12px;
     }
-    h2 { margin: 0; font-size: 22px; color: #111827; }
-    .nav-btns { display: flex; gap: 10px; }
     .btn {
-      padding: 8px 14px;
       border: none;
-      border-radius: 8px;
+      padding: 8px 15px;
+      border-radius: 10px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: bold;
       cursor: pointer;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s;
     }
-    .btn-back { background-color: #e5e7eb; color: #374151; }
-    .btn-back:hover { background-color: #d1d5db; }
-    .btn-logout { background-color: #fee2e2; color: #b91c1c; }
-    .btn-logout:hover { background-color: #fecaca; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-home { background: #e2e8f0; color: #334155; }
+    .btn-home:hover { background: #cbd5e1; }
+    .btn-blue { background: #2563eb; color: white; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-green { background: #16a34a; color: white; }
+    .btn-green:hover { background: #15803d; }
+    .btn-red-outline {
+      background: transparent;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      padding: 2px 7px;
+      font-size: 12px;
+      border-radius: 6px;
+      margin-left: 6px;
+      cursor: pointer;
+    }
+    .btn-red-outline:hover { background: #fee2e2; }
 
-    /* 搜尋與篩選列 */
+    .card-container {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px 28px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      margin-bottom: 22px;
+    }
+    h1, h2 { margin: 0 0 8px 0; color: #0f172a; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 19px; }
+    .subtitle { color: #64748b; font-size: 14px; margin-bottom: 18px; }
+
+    /* 新增班級表單與已建立班級標籤列 */
+    .create-class-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+    .class-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .class-chip {
+      display: inline-flex;
+      align-items: center;
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    /* 批次指派工具列 */
+    .batch-bar {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .batch-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    select, input[type="text"] {
+      padding: 8px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #ffffff;
+    }
+
+    /* 篩選與搜尋列 */
     .filter-bar {
       display: flex;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
-    .filter-bar input, .filter-bar select {
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-    .filter-bar input { flex: 1; min-width: 200px; }
 
-    /* 帳號列表表格 */
-    .table-wrapper { overflow-x: auto; }
+    /* 資料表格 */
+    .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
-      text-align: left;
-      font-size: 15px;
+      font-size: 14px;
     }
     th, td {
-      padding: 12px 14px;
-      border-bottom: 1px solid #e5e7eb;
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
     }
     th {
-      background-color: #f9fafb;
-      color: #4b5563;
-      font-weight: 600;
+      background: #f8fafc;
+      font-weight: bold;
+      color: #475569;
     }
+    tr:hover { background: #f8fafc; }
+
     .badge {
-      display: inline-block;
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: bold;
+      display: inline-block;
     }
-    .badge-admin { background-color: #fee2e2; color: #b91c1c; }
-    .badge-teacher { background-color: #dbeafe; color: #1d4ed8; }
-    .badge-student { background-color: #dcfce7; color: #15803d; }
+    .badge-teacher { background: #dbeafe; color: #1d4ed8; }
+    .badge-unassigned { background: #fef3c7; color: #b45309; }
 
-    select.role-select {
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      font-size: 14px;
-      background-color: #fff;
-      cursor: pointer;
-    }
-    #toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #1f2937;
-      color: white;
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-size: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-    }
-    #toast.show { opacity: 1; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <div class="container hidden" id="adminContainer">
-    <div class="header">
-      <h2>🛡️ 帳號權限管理後台</h2>
-      <div class="nav-btns">
-        <a href="math_game.html" class="btn btn-back">返回數學遊戲</a>
-        <button class="btn btn-logout" id="logoutBtn">登出</button>
+  <div class="wrapper hidden" id="mainWrapper">
+    <div class="top-bar">
+      <div style="font-weight:bold; font-size:17px;">🛡️ 管理員中心 — 班級建立與師生分派</div>
+      <div>
+        <a href="student_hub.html" class="btn btn-home">🏠 回學習樂園</a>
       </div>
     </div>
 
-    <div class="filter-bar">
-      <input type="text" id="searchInput" placeholder="搜尋姓名或電子郵件...">
-      <select id="roleFilter">
-        <option value="all">全部角色</option>
-        <option value="admin">管理員</option>
-        <option value="teacher">老師</option>
-        <option value="student">學生</option>
-      </select>
+    <!-- ====================================================
+         區塊 1：班級主檔管理（防止 classId 重複）
+         ==================================================== -->
+    <div class="card-container">
+      <h2>🏫 步驟一：建立與管理班級</h2>
+      <p class="subtitle">班級代碼（如 <code>201</code>）為唯一識別碼，系統會自動檢查並防止重複建立。</p>
+
+      <div class="create-class-form">
+        <input type="text" id="newClassIdInput" placeholder="班級代碼（例如：201）" style="width:180px;" maxlength="20">
+        <input type="text" id="newClassNameInput" placeholder="班級顯示名稱（例如：二年一班）" style="width:230px;" maxlength="30">
+        <button type="button" class="btn btn-green" id="btnAddClass">➕ 新增班級</button>
+      </div>
+
+      <div class="class-chips-wrap" id="classChipsContainer">
+        <span style="font-size:13px; color:#64748b;">正在讀取班級列表...</span>
+      </div>
     </div>
 
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>姓名</th>
-            <th>電子郵件</th>
-            <th>目前等級</th>
-            <th>變更權限</th>
-          </tr>
-        </thead>
-        <tbody id="userTableBody">
-          <tr><td colspan="4" style="text-align:center;">載入帳號資料中...</td></tr>
-        </tbody>
-      </table>
+    <!-- ====================================================
+         區塊 2：師生帳號角色與班級選單指派
+         ==================================================== -->
+    <div class="card-container">
+      <h1>👥 步驟二：指派老師與學生班級</h1>
+      <p class="subtitle">透過下拉選單為「老師」與「學生」指定所屬班級，也可在左側勾選多位學生進行批次分班。</p>
+
+      <!-- 批次指派班級工具列 -->
+      <div class="batch-bar">
+        <div>
+          <strong>📌 批次分班：</strong>已勾選 <span id="selectedCount" style="color:#1d4ed8; font-weight:800;">0</span> 位使用者
+        </div>
+        <div class="batch-controls">
+          <select id="batchClassSelect">
+            <option value="">-- 請選擇目標班級 --</option>
+          </select>
+          <button type="button" class="btn btn-blue" id="btnBatchAssign">✅ 套用批次指派</button>
+        </div>
+      </div>
+
+      <!-- 篩選列 -->
+      <div class="filter-bar">
+        <select id="roleFilter">
+          <option value="ALL">顯示全部角色</option>
+          <option value="student">只看學生</option>
+          <option value="teacher">只看老師</option>
+          <option value="admin">只看管理員</option>
+        </select>
+        <select id="classFilter">
+          <option value="ALL">顯示全部班級</option>
+          <option value="UNASSIGNED">只看尚未分班</option>
+        </select>
+        <input type="text" id="searchInput" placeholder="搜尋姓名或 Email..." style="flex:1; min-width:200px;">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px;"><input type="checkbox" id="selectAllCheckbox"></th>
+              <th>姓名</th>
+              <th>Email</th>
+              <th>身分角色</th>
+              <th>所屬班級（下拉選單指派）</th>
+              <th>班級導師資訊</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody">
+            <tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">正在讀取帳號資料...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <div id="toast">已更新權限</div>
-
   <script type="module">
     import { auth, db } from "./firebase-config.js";
-    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js";
     import { 
-      collection, doc, getDoc, getDocs, updateDoc 
+      doc, getDoc, setDoc, deleteDoc, collection, getDocs, updateDoc, serverTimestamp 
     } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js";
 
-    let currentAdminUid = null;
+    let allClasses = []; // [{ id: "201", name: "二年一班" }, ...]
     let allUsers = [];
 
-    const roleLabels = {
-      admin: { text: "管理員", class: "badge-admin" },
-      teacher: { text: "老師", class: "badge-teacher" },
-      student: { text: "學生", class: "badge-student" }
-    };
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2500);
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     }
 
-    // 1. 管理員身分守門員
+    // 1. 權限檢查（僅管理員可進入）
     onAuthStateChanged(auth, async (user) => {
       if (!user || !user.emailVerified) {
         window.location.href = "login.html";
         return;
       }
 
-      const userSnap = await getDoc(doc(db, "users", user.uid));
-      if (!userSnap.exists() || userSnap.data().role !== "admin") {
-        // 非管理員一律擋下並導回遊戲頁
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (!snap.exists() || snap.data().role !== "admin") {
         alert("權限不足：只有管理員可以進入此頁面。");
-        window.location.href = "math_game.html";
+        window.location.href = "student_hub.html";
         return;
       }
 
-      currentAdminUid = user.uid;
-      document.getElementById('adminContainer').classList.remove('hidden');
-      loadAllUsers();
+      document.getElementById('mainWrapper').classList.remove('hidden');
+      await refreshAllData();
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await signOut(auth);
-      window.location.href = "login.html";
-    });
+    async function refreshAllData() {
+      await loadClasses();
+      await loadAllUsers();
+    }
 
-    // 2. 讀取所有註冊帳號
-    async function loadAllUsers() {
-      try {
-        const querySnapshot = await getDocs(collection(db, "users"));
-        allUsers = [];
-        querySnapshot.forEach((docSnap) => {
-          allUsers.push({ id: docSnap.id, ...docSnap.data() });
+    // =========================================================================
+    // 2. 載入與管理班級主檔（classes 集合，以 classId 作為唯一文件 ID）
+    // =========================================================================
+    async function loadClasses() {
+      const snap = await getDocs(collection(db, "classes"));
+      allClasses = [];
+      snap.forEach(docSnap => {
+        const d = docSnap.data();
+        allClasses.push({
+          id: docSnap.id,
+          name: d.name || `${docSnap.id} 班`
         });
-        renderTable();
-      } catch (error) {
-        console.error("讀取使用者失敗：", error);
-        document.getElementById('userTableBody').innerHTML = 
-          `<tr><td colspan="4" style="color:red; text-align:center;">讀取失敗：${error.message}</td></tr>`;
+      });
+
+      // 依班級代碼自然排序（如 201, 202, 210）
+      allClasses.sort((a, b) => a.id.localeCompare(b.id, 'zh-TW', { numeric: true }));
+
+      renderClassChips();
+      populateClassDropdowns();
+    }
+
+    function renderClassChips() {
+      const container = document.getElementById('classChipsContainer');
+      if (allClasses.length === 0) {
+        container.innerHTML = `<span style="font-size:13px; color:#b45309; font-weight:bold;">尚未建立任何班級，請在上方輸入班級代碼與名稱後新增！</span>`;
+        return;
+      }
+
+      container.innerHTML = `<span style="font-size:13px; color:#475569; font-weight:bold;">已建立班級（共 ${allClasses.length} 班）：</span>`;
+      allClasses.forEach(cls => {
+        const chip = document.createElement('span');
+        chip.className = "class-chip";
+        chip.innerHTML = `
+          ${escapeHtml(cls.name)} (${escapeHtml(cls.id)})
+          <button type="button" class="btn-red-outline btn-del-class" data-id="${escapeHtml(cls.id)}" data-name="${escapeHtml(cls.name)}" title="刪除此班級">✕</button>
+        `;
+        container.appendChild(chip);
+      });
+
+      document.querySelectorAll('.btn-del-class').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const targetId = btn.dataset.id;
+          const targetName = btn.dataset.name;
+          const memberCount = allUsers.filter(u => u.classId === targetId).length;
+          if (memberCount > 0) {
+            alert(`無法刪除「${targetName} (${targetId})」：目前還有 ${memberCount} 位師生屬於此班級，請先將他們改派到其他班級或設為未分班。`);
+            return;
+          }
+          if (!confirm(`確定要刪除空班級「${targetName} (${targetId})」嗎？`)) return;
+          await deleteDoc(doc(db, "classes", targetId));
+          await refreshAllData();
+        });
+      });
+    }
+
+    function populateClassDropdowns() {
+      // 1. 更新批次指派下拉選單
+      const batchSel = document.getElementById('batchClassSelect');
+      batchSel.innerHTML = `<option value="">-- 請選擇目標班級 --</option>`;
+      allClasses.forEach(cls => {
+        const opt = document.createElement('option');
+        opt.value = cls.id;
+        opt.textContent = `${cls.name} (${cls.id})`;
+        batchSel.appendChild(opt);
+      });
+      const unassignOpt = document.createElement('option');
+      unassignOpt.value = "UNASSIGNED";
+      unassignOpt.textContent = "🚫 取消分班（設為未分班）";
+      batchSel.appendChild(unassignOpt);
+
+      // 2. 更新篩選下拉選單
+      const filterSel = document.getElementById('classFilter');
+      const prevFilter = filterSel.value;
+      filterSel.innerHTML = `
+        <option value="ALL">顯示全部班級</option>
+        <option value="UNASSIGNED">只看尚未分班</option>
+      `;
+      allClasses.forEach(cls => {
+        const opt = document.createElement('option');
+        opt.value = cls.id;
+        opt.textContent = `${cls.name} (${cls.id})`;
+        filterSel.appendChild(opt);
+      });
+      if ([...filterSel.options].some(o => o.value === prevFilter)) {
+        filterSel.value = prevFilter;
       }
     }
 
-    // 3. 渲染列表並支援即時搜尋篩選
-    function renderTable() {
-      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filterRole = document.getElementById('roleFilter').value;
-      const tbody = document.getElementById('userTableBody');
+    // 新增班級按鈕（內建重複檢查）
+    document.getElementById('btnAddClass').addEventListener('click', async () => {
+      const rawId = document.getElementById('newClassIdInput').value.trim();
+      const rawName = document.getElementById('newClassNameInput').value.trim();
 
-      const filtered = allUsers.filter(u => {
-        const matchText = (u.name || "").toLowerCase().includes(keyword) || 
-                          (u.email || "").toLowerCase().includes(keyword);
-        const userRole = u.role || "student";
-        const matchRole = filterRole === "all" || userRole === filterRole;
-        return matchText && matchRole;
+      if (!rawId || !rawName) {
+        alert("請同時填寫「班級代碼」與「班級顯示名稱」（例如：201 與 二年一班）！");
+        return;
+      }
+      if (rawId.includes("/") || rawId.toUpperCase() === "ALL" || rawId.toUpperCase() === "UNASSIGNED") {
+        alert("班級代碼不可包含斜線 '/'，也不可使用保留字 ALL 或 UNASSIGNED。");
+        return;
+      }
+
+      const btn = document.getElementById('btnAddClass');
+      btn.disabled = true;
+      btn.textContent = "檢查中...";
+
+      try {
+        const classRef = doc(db, "classes", rawId);
+        // 1. 檢查資料庫中是否已存在相同 classId，防止重複
+        const existingSnap = await getDoc(classRef);
+        if (existingSnap.exists()) {
+          const existData = existingSnap.data();
+          alert(`⚠️ 班級代碼「${rawId}」已經存在（名稱為：${existData.name}），請勿重複建立！`);
+          return;
+        }
+
+        // 2. 寫入新班級
+        await setDoc(classRef, {
+          classId: rawId,
+          name: rawName,
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById('newClassIdInput').value = "";
+        document.getElementById('newClassNameInput').value = "";
+        await refreshAllData();
+      } catch (err) {
+        alert("新增班級失敗：" + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "➕ 新增班級";
+      }
+    });
+
+    // =========================================================================
+    // 3. 載入使用者並渲染表格（每列皆提供班級下拉選單）
+    // =========================================================================
+    async function loadAllUsers() {
+      const snap = await getDocs(collection(db, "users"));
+      allUsers = [];
+      snap.forEach(docSnap => {
+        const data = docSnap.data();
+        allUsers.push({
+          uid: docSnap.id,
+          name: data.name || "未命名",
+          email: data.email || "",
+          role: data.role || "student",
+          classId: data.classId || "",
+          className: data.className || ""
+        });
       });
 
+      const roleOrder = { admin: 1, teacher: 2, student: 3 };
+      allUsers.sort((a, b) => {
+        if (roleOrder[a.role] !== roleOrder[b.role]) return roleOrder[a.role] - roleOrder[b.role];
+        if (a.classId !== b.classId) return a.classId.localeCompare(b.classId, 'zh-TW', { numeric: true });
+        return a.name.localeCompare(b.name, 'zh-TW');
+      });
+
+      renderTable();
+    }
+
+    function buildSingleRowClassOptions(selectedClassId) {
+      let optsHtml = `<option value="" ${selectedClassId === "" ? "selected" : ""}>-- 尚未分班 --</option>`;
+      let foundInMaster = (selectedClassId === "");
+
+      allClasses.forEach(cls => {
+        const isSel = (cls.id === selectedClassId);
+        if (isSel) foundInMaster = true;
+        optsHtml += `<option value="${escapeHtml(cls.id)}" ${isSel ? "selected" : ""}>${escapeHtml(cls.name)} (${escapeHtml(cls.id)})</option>`;
+      });
+
+      // 相容舊資料：若該使用者原本有舊 classId 但尚未建入 classes 集合，仍保留顯示以免遺失
+      if (!foundInMaster && selectedClassId) {
+        optsHtml += `<option value="${escapeHtml(selectedClassId)}" selected>${escapeHtml(selectedClassId)} (未建檔舊代碼)</option>`;
+      }
+      return optsHtml;
+    }
+
+    function renderTable() {
+      const roleFilter = document.getElementById('roleFilter').value;
+      const classFilter = document.getElementById('classFilter').value;
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const teacherByClass = {};
+      allUsers.filter(u => u.role === "teacher" && u.classId).forEach(t => {
+        if (!teacherByClass[t.classId]) teacherByClass[t.classId] = [];
+        teacherByClass[t.classId].push(t.name);
+      });
+
+      const filtered = allUsers.filter(u => {
+        if (roleFilter !== "ALL" && u.role !== roleFilter) return false;
+        if (classFilter === "UNASSIGNED" && u.classId !== "") return false;
+        if (classFilter !== "ALL" && classFilter !== "UNASSIGNED" && u.classId !== classFilter) return false;
+        if (keyword && !u.name.toLowerCase().includes(keyword) && !u.email.toLowerCase().includes(keyword)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('usersTableBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#6b7280;">找不到符合條件的帳號</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">沒有符合篩選條件的帳號</td></tr>`;
+        updateSelectedCount();
         return;
       }
 
       tbody.innerHTML = "";
       filtered.forEach(u => {
-        const currentRole = u.role || "student";
-        const badgeInfo = roleLabels[currentRole] || roleLabels.student;
-        const isSelf = u.id === currentAdminUid;
-
         const tr = document.createElement('tr');
+        const teachersList = (u.classId && teacherByClass[u.classId]) ? teacherByClass[u.classId] : [];
+        const teacherInfoHtml = !u.classId
+          ? `<span class="badge badge-unassigned">尚未分班</span>`
+          : (teachersList.length > 0
+              ? `<span class="badge badge-teacher">導師：${escapeHtml(teachersList.join("、"))}</span>`
+              : `<span style="font-size:12px; color:#94a3b8;">（此班尚未指派導師）</span>`);
+
         tr.innerHTML = `
-          <td><strong>${u.name || "未命名"}</strong> ${isSelf ? '<span style="font-size:12px;color:#6b7280;">(你自己)</span>' : ''}</td>
-          <td>${u.email || ""}</td>
-          <td><span class="badge ${badgeInfo.class}" id="badge-${u.id}">${badgeInfo.text}</span></td>
+          <td><input type="checkbox" class="row-checkbox" data-uid="${u.uid}"></td>
+          <td><strong>${escapeHtml(u.name)}</strong></td>
+          <td style="color:#64748b;">${escapeHtml(u.email)}</td>
           <td>
-            <select class="role-select" data-uid="${u.id}" ${isSelf ? 'disabled title="為避免誤鎖，無法在此降級自己的管理員權限"' : ''}>
-              <option value="student" ${currentRole === 'student' ? 'selected' : ''}>學生 (student)</option>
-              <option value="teacher" ${currentRole === 'teacher' ? 'selected' : ''}>老師 (teacher)</option>
-              <option value="admin" ${currentRole === 'admin' ? 'selected' : ''}>管理員 (admin)</option>
+            <select class="role-select" data-uid="${u.uid}">
+              <option value="student" ${u.role === 'student' ? 'selected' : ''}>學生</option>
+              <option value="teacher" ${u.role === 'teacher' ? 'selected' : ''}>老師</option>
+              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>管理員</option>
             </select>
           </td>
+          <td>
+            <select class="single-class-select" data-uid="${u.uid}">
+              ${buildSingleRowClassOptions(u.classId)}
+            </select>
+          </td>
+          <td>${teacherInfoHtml}</td>
         `;
         tbody.appendChild(tr);
       });
 
-      // 綁定下拉選單變更事件
-      document.querySelectorAll('.role-select').forEach(select => {
-        select.addEventListener('change', async (e) => {
-          const targetUid = e.target.dataset.uid;
-          const newRole = e.target.value;
-          await updateUserRole(targetUid, newRole);
+      document.querySelectorAll('.row-checkbox').forEach(cb => {
+        cb.addEventListener('change', updateSelectedCount);
+      });
+
+      // 單一使用者角色變更
+      document.querySelectorAll('.role-select').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          sel.disabled = true;
+          try {
+            await updateDoc(doc(db, "users", sel.dataset.uid), { role: sel.value });
+            await loadAllUsers();
+          } catch (err) {
+            alert("更新角色失敗：" + err.message);
+            sel.disabled = false;
+          }
         });
       });
-    }
 
-    // 4. 更新 Firestore 中的角色等級
-    async function updateUserRole(targetUid, newRole) {
-      try {
-        await updateDoc(doc(db, "users", targetUid), {
-          role: newRole
+      // 單一使用者透過下拉選單指定班級
+      document.querySelectorAll('.single-class-select').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          const newClassId = sel.value;
+          const foundClass = allClasses.find(c => c.id === newClassId);
+          const newClassName = foundClass ? `${foundClass.name} (${foundClass.id})` : (newClassId ? `${newClassId} 班` : "");
+
+          sel.disabled = true;
+          try {
+            await updateDoc(doc(db, "users", sel.dataset.uid), {
+              classId: newClassId,
+              className: newClassName
+            });
+            await loadAllUsers();
+          } catch (err) {
+            alert("變更班級失敗：" + err.message);
+            sel.disabled = false;
+          }
         });
+      });
 
-        // 同步更新本地陣列與畫面標籤
-        const targetUser = allUsers.find(u => u.id === targetUid);
-        if (targetUser) targetUser.role = newRole;
-
-        const badgeEl = document.getElementById(`badge-${targetUid}`);
-        if (badgeEl) {
-          badgeEl.textContent = roleLabels[newRole].text;
-          badgeEl.className = `badge ${roleLabels[newRole].class}`;
-        }
-
-        showToast(`✅ 已成功將「${targetUser?.name || '使用者'}」設為${roleLabels[newRole].text}`);
-      } catch (error) {
-        console.error("更新權限失敗：", error);
-        alert("更新權限失敗：" + error.message);
-        renderTable(); // 還原畫面選項
-      }
+      document.getElementById('selectAllCheckbox').checked = false;
+      updateSelectedCount();
     }
 
-    document.getElementById('searchInput').addEventListener('input', renderTable);
+    function updateSelectedCount() {
+      const checkedCount = document.querySelectorAll('.row-checkbox:checked').length;
+      document.getElementById('selectedCount').textContent = checkedCount;
+    }
+
+    document.getElementById('selectAllCheckbox').addEventListener('change', (e) => {
+      document.querySelectorAll('.row-checkbox').forEach(cb => {
+        cb.checked = e.target.checked;
+      });
+      updateSelectedCount();
+    });
+
+    // 批次套用班級指派
+    document.getElementById('btnBatchAssign').addEventListener('click', async () => {
+      const checkedBoxes = Array.from(document.querySelectorAll('.row-checkbox:checked'));
+      if (checkedBoxes.length === 0) {
+        alert("請先在表格左側勾選要指派班級的學生或老師！");
+        return;
+      }
+
+      const selectVal = document.getElementById('batchClassSelect').value;
+      if (!selectVal) {
+        alert("請從下拉選單選擇目標班級！");
+        return;
+      }
+
+      const targetClassId = (selectVal === "UNASSIGNED") ? "" : selectVal;
+      const foundClass = allClasses.find(c => c.id === targetClassId);
+      const targetClassName = foundClass ? `${foundClass.name} (${foundClass.id})` : "";
+
+      const btn = document.getElementById('btnBatchAssign');
+      btn.disabled = true;
+      btn.textContent = "指派中...";
+
+      try {
+        await Promise.all(checkedBoxes.map(cb => {
+          return updateDoc(doc(db, "users", cb.dataset.uid), {
+            classId: targetClassId,
+            className: targetClassName
+          });
+        }));
+
+        alert(`✅ 已成功將 ${checkedBoxes.length} 位使用者指派為「${targetClassName || '未分班'}」！`);
+        document.getElementById('batchClassSelect').value = "";
+        await loadAllUsers();
+      } catch (err) {
+        alert("批次指派失敗：" + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ 套用批次指派";
+      }
+    });
+
     document.getElementById('roleFilter').addEventListener('change', renderTable);
+    document.getElementById('classFilter').addEventListener('change', renderTable);
+    document.getElementById('searchInput').addEventListener('input', renderTable);
   </script>
 </body>
 </html>

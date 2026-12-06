@@ -16,7 +16,6 @@
       padding: 18px 16px;
       color: #1e293b;
     }
-    /* 容器寬度放寬為原本的 ~120% (860px -> 1040px) */
     .wrapper {
       max-width: 1040px;
       margin: 0 auto;
@@ -36,7 +35,7 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .user-info { font-weight: bold; font-size: 16px; color: #9a3412; display: flex; align-items: center; gap: 8px; }
+    .user-info { font-weight: bold; font-size: 16px; color: #9a3412; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .role-badge {
       font-size: 12px;
       padding: 3px 10px;
@@ -44,7 +43,7 @@
       background: #dbeafe;
       color: #1d4ed8;
     }
-    .nav-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn-home {
       background: #ffedd5;
       color: #c2410c;
@@ -65,6 +64,84 @@
       font-size: 14px;
     }
     .btn-manage:hover { background: #bfdbfe; }
+
+    /* 注音切換小按鈕樣式 */
+    .btn-zhuyin-toggle {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-zhuyin-toggle.active {
+      background: #f59e0b;
+      color: #ffffff;
+      border-color: #d97706;
+    }
+
+    /* ==========================================
+       台灣國小課本標準「字體右側直排注音」樣式
+       ========================================== */
+    .zy-box {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      margin-right: 6px;
+      line-height: 1;
+    }
+    .zy-char {
+      display: inline-block;
+      line-height: 1.1;
+    }
+    .zy-bopomofo {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.39em;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1.05;
+      margin-left: 2px;
+      min-width: 1.55em;
+      user-select: none;
+    }
+    .zy-neutral {
+      display: block;
+      width: 2.2px;
+      height: 2.2px;
+      background-color: #0f172a;
+      border-radius: 50%;
+      margin: 0 auto 1.5px auto;
+      flex-shrink: 0;
+    }
+    .zy-syllable-row {
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+      line-height: 1.05;
+    }
+    .zy-tone {
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.3em;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+      margin-left: 1px;
+    }
+
+    body:not(.zhuyin-active) .zy-bopomofo {
+      display: none;
+    }
+    body:not(.zhuyin-active) .zy-box {
+      margin-right: 0;
+    }
 
     /* 主卡片容器 */
     .card-container {
@@ -107,7 +184,6 @@
       cursor: default;
     }
 
-    /* 左側資訊區：期數 + 標題並排，狀態列緊湊置於下方或右側 */
     .quiz-meta {
       flex: 1;
       display: flex;
@@ -140,11 +216,11 @@
       color: #15803d;
     }
     .quiz-title {
-      font-size: 17px;
+      font-size: 19px;
       font-weight: 800;
       color: #1e293b;
       margin: 0;
-      line-height: 1.3;
+      line-height: 1.5;
     }
     .quiz-status-text {
       font-size: 13px;
@@ -195,44 +271,53 @@
       border-radius: 14px;
       margin-bottom: 20px;
       font-weight: bold;
+      font-size: 17px;
       color: #9a3412;
       border: 2px solid #fed7aa;
     }
     .question-card {
       background: #f8fafc;
       border-radius: 18px;
-      padding: 22px;
+      padding: 24px;
       margin-bottom: 20px;
       border: 2px solid #e2e8f0;
     }
-    .question-text { font-size: 21px; font-weight: 800; line-height: 1.5; margin: 0 0 18px 0; color: #0f172a; }
+    .question-text {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.95;
+      margin: 0 0 18px 0;
+      color: #0f172a;
+    }
     .options-grid { display: grid; gap: 12px; }
     .option-btn {
       width: 100%;
       text-align: left;
-      padding: 15px 18px;
+      padding: 14px 18px;
       border: 2px solid #cbd5e1;
       border-radius: 14px;
       background: #ffffff;
-      font-size: 18px;
+      font-size: 21px;
       font-weight: 600;
+      line-height: 1.8;
       color: #334155;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
     .option-btn:hover { border-color: #f97316; background: #fff7ed; }
     .option-label {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: #f1f5f9;
       color: #475569;
       font-weight: 800;
+      font-size: 16px;
       flex-shrink: 0;
     }
     .option-btn.selected { border-color: #f97316; background: #ffedd5; color: #9a3412; }
@@ -325,6 +410,7 @@
     .pill-pass { background: #dcfce7; color: #15803d; }
     .pill-fail { background: #fee2e2; color: #b91c1c; }
     .pill-draft { background: #fef3c7; color: #b45309; font-size: 12px; padding: 3px 8px; border-radius: 999px; margin-left: 6px; }
+    .pill-class-tag { background: #e0e7ff; color: #3730a3; font-size: 12px; padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: bold; }
 
     .btn-toggle-roster {
       background: #eff6ff;
@@ -426,9 +512,10 @@
       <div class="user-info">
         <span>📰 國語日報周刊</span>
         <span id="userNameDisplay">載入中...</span>
-        <span class="role-badge hidden" id="roleBadge">教師統計模式</span>
+        <span class="role-badge hidden" id="classTagBadge">班級載入中</span>
       </div>
       <div class="nav-btns">
+        <button type="button" id="btnToggleZhuyin" class="btn-zhuyin-toggle">ㄅㄆㄇ 注音：關閉</button>
         <a href="quiz_manager.html" id="manageShortcutBtn" class="btn-manage hidden">🛠️ 題庫管理</a>
         <a href="student_hub.html" class="btn-home">🏠 回學習樂園</a>
       </div>
@@ -446,7 +533,6 @@
           <div class="quiz-list" id="quizListContainer">
             <div style="text-align:center; padding:20px; color:#64748b;">正在載入測驗清單與紀錄...</div>
           </div>
-          <!-- 學生端分頁列（每頁最多 10 個測驗） -->
           <div class="pagination-bar hidden" id="studentPagination">
             <button class="btn-page" id="stuPrevBtn">⬅ 上一頁</button>
             <span class="page-info" id="stuPageInfo">第 1 / 1 頁</span>
@@ -492,18 +578,17 @@
            ==================================================== -->
       <div id="teacherStatsZone" class="hidden">
         <h1>📊 國語日報周刊測驗統計</h1>
-        <p class="subtitle">檢視各期測驗全班通過與未通過名單（每頁顯示最多 10 份測驗）</p>
+        <p class="subtitle" id="teacherStatsSubtitle">檢視各期測驗通過與未通過名單（每頁顯示最多 10 份測驗）</p>
 
         <div class="stats-summary-bar">
-          <span>👨‍🎓 全班註冊學生總數：<strong><span id="totalStudentsCount">0</span> 人</strong></span>
+          <span>👨‍🎓 統計範圍學生總數：<strong><span id="totalStudentsCount">0</span> 人</strong></span>
           <span>📚 目前測驗總篇數：<strong><span id="totalQuizzesCount">0</span> 篇</strong></span>
         </div>
 
         <div id="teacherStatsContainer">
-          <div style="text-align:center; padding:30px; color:#64748b;">正在彙整全班測驗數據，請稍候...</div>
+          <div style="text-align:center; padding:30px; color:#64748b;">正在彙整測驗數據，請稍候...</div>
         </div>
 
-        <!-- 教師端分頁控制列（每頁最多 10 個測驗） -->
         <div class="pagination-bar hidden" id="teacherPagination">
           <button class="btn-page" id="teaPrevBtn">⬅ 上一頁</button>
           <span class="page-info" id="teaPageInfo">第 1 / 1 頁</span>
@@ -517,8 +602,9 @@
     import { auth, db } from "./firebase-config.js";
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js";
     import { 
-      doc, getDoc, collection, getDocs, setDoc, serverTimestamp, arrayUnion 
+      doc, getDoc, collection, getDocs, setDoc, query, where, serverTimestamp, arrayUnion 
     } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js";
+    import { pinyin } from "https://cdn.jsdelivr.net/npm/pinyin-pro@3.24.2/+esm";
 
     const PAGE_SIZE = 10;
     const optionLabels = ["A", "B", "C", "D"];
@@ -526,13 +612,112 @@
     let currentUser = null;
     let currentUserName = "";
     let currentUserRole = "student";
+    let currentUserClassId = "";
+    let currentUserClassName = "";
 
-    function formatTimestamp(ts) {
-      if (!ts) return "";
-      const date = ts.toDate ? ts.toDate() : new Date(ts);
-      return date.toLocaleString('zh-TW', {
-        month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
-      });
+    // =========================================================================
+    // 【台灣國小課本標準「字體右側直排注音」轉換引擎】
+    // =========================================================================
+    const INITIALS_MAP = {
+      b: "ㄅ", p: "ㄆ", m: "ㄇ", f: "ㄈ",
+      d: "ㄉ", t: "ㄊ", n: "ㄋ", l: "ㄌ",
+      g: "ㄍ", k: "ㄎ", h: "ㄏ",
+      j: "ㄐ", q: "ㄑ", x: "ㄒ",
+      zh: "ㄓ", ch: "ㄔ", sh: "ㄕ", r: "ㄖ",
+      z: "ㄗ", c: "ㄘ", s: "ㄙ"
+    };
+
+    const FINALS_MAP = {
+      a: "ㄚ", o: "ㄛ", e: "ㄜ", ai: "ㄞ", ei: "ㄟ", ao: "ㄠ", ou: "ㄡ",
+      an: "ㄢ", en: "ㄣ", ang: "ㄤ", eng: "ㄥ", er: "ㄦ",
+      i: "ㄧ", ia: "ㄧㄚ", ie: "ㄧㄝ", iao: "ㄧㄠ", iu: "ㄧㄡ", iou: "ㄧㄡ",
+      ian: "ㄧㄢ", in: "ㄧㄣ", iang: "ㄧㄤ", ing: "ㄧㄥ", iong: "ㄩㄥ",
+      u: "ㄨ", ua: "ㄨㄚ", uo: "ㄨㄛ", uai: "ㄨㄞ", ui: "ㄨㄟ", uei: "ㄨㄟ",
+      uan: "ㄨㄢ", un: "ㄨㄣ", uen: "ㄨㄣ", uang: "ㄨㄤ", ueng: "ㄨㄥ", ong: "ㄨㄥ",
+      v: "ㄩ", ve: "ㄩㄝ", van: "ㄩㄢ", vn: "ㄩㄣ",
+      ue: "ㄩㄝ"
+    };
+
+    const TONE_MARKS = { 1: "", 2: "ˊ", 3: "ˇ", 4: "ˋ", 5: "˙", 0: "˙" };
+
+    const TW_WORD_OVERRIDES = {
+      "什麼": ["ㄕㄣˊ", "˙ㄇㄜ"],
+      "怎麼": ["ㄗㄣˇ", "˙ㄇㄜ"],
+      "為什麼": ["ㄨㄟˋ", "ㄕㄣˊ", "˙ㄇㄜ"],
+      "那麼": ["ㄋㄚˋ", "˙ㄇㄜ"],
+      "這麼": ["ㄓㄜˋ", "˙ㄇㄜ"],
+      "多麼": ["ㄉㄨㄛ", "˙ㄇㄜ"],
+      "因為": ["ㄧㄣ", "ㄨㄟˋ"],
+      "快樂": ["ㄎㄨㄞˋ", "ㄌㄜˋ"],
+      "音樂": ["ㄧㄣ", "ㄩㄝˋ"],
+      "長大": ["ㄓㄤˇ", "ㄉㄚˋ"],
+      "頭髮": ["ㄊㄡˊ", "ㄈㄚˇ"],
+      "發現": ["ㄈㄚ", "ㄒㄧㄢˋ"],
+      "高興": ["ㄍㄠ", "ㄒㄧㄥˋ"],
+      "覺得": ["ㄐㄩㄝˊ", "˙ㄉㄜ"],
+      "睡覺": ["ㄕㄨㄟˋ", "ㄐㄧㄠˋ"],
+      "漂亮": ["ㄆㄧㄠˋ", "˙ㄌㄧㄤ"],
+      "朋友": ["ㄆㄥˊ", "ㄧㄡˇ"],
+      "喜歡": ["ㄒㄧˇ", "ㄏㄨㄢ"],
+      "告訴": ["ㄍㄠˋ", "ㄙㄨˋ"],
+      "知道": ["ㄓ", "ㄉㄠˋ"],
+      "容易": ["ㄖㄨㄥˊ", "ㄧˋ"],
+      "便宜": ["ㄆㄧㄢˊ", "ㄧˊ"],
+      "危險": ["ㄨㄟˊ", "ㄒㄧㄢˇ"],
+      "台灣": ["ㄊㄞˊ", "ㄨㄢ"],
+      "臺灣": ["ㄊㄞˊ", "ㄨㄢ"]
+    };
+
+    function singlePinyinToZhuyin(pyWithTone) {
+      if (!pyWithTone) return "";
+      const match = pyWithTone.toLowerCase().match(/^([a-züv]+)([0-5]?)$/);
+      if (!match) return "";
+
+      let body = match[1].replace(/ü/g, "v");
+      const toneNum = match[2] ? parseInt(match[2], 10) : 5;
+      const toneStr = TONE_MARKS[toneNum] ?? "";
+
+      if (/^(zh|ch|sh|r|z|c|s)i$/.test(body)) {
+        const init = body.slice(0, -1);
+        const zy = INITIALS_MAP[init] || "";
+        return (toneNum === 5 || toneNum === 0) ? `˙${zy}` : `${zy}${toneStr}`;
+      }
+
+      if (body.startsWith("yu")) {
+        body = "v" + body.slice(2);
+      } else if (body.startsWith("y")) {
+        const rest = body.slice(1);
+        body = rest.startsWith("i") ? rest : "i" + rest;
+      } else if (body.startsWith("w")) {
+        const rest = body.slice(1);
+        body = rest.startsWith("u") ? rest : "u" + rest;
+      }
+
+      let initial = "";
+      let final = body;
+
+      for (const prefix of ["zh", "ch", "sh"]) {
+        if (body.startsWith(prefix)) {
+          initial = prefix;
+          final = body.slice(2);
+          break;
+        }
+      }
+      if (!initial && INITIALS_MAP[body[0]]) {
+        initial = body[0];
+        final = body.slice(1);
+      }
+
+      if (["j", "q", "x"].includes(initial) && final.startsWith("u")) {
+        final = "v" + final.slice(1);
+      }
+
+      const zyInit = INITIALS_MAP[initial] || "";
+      const zyFinal = FINALS_MAP[final] || "";
+      const combined = zyInit + zyFinal;
+      if (!combined) return "";
+
+      return (toneNum === 5 || toneNum === 0) ? `˙${combined}` : `${combined}${toneStr}`;
     }
 
     function escapeHtml(str) {
@@ -544,8 +729,107 @@
         .replace(/>/g, "&gt;");
     }
 
+    function buildRightSideBopomofoHtml(zyStr) {
+      if (!zyStr) return "";
+      let core = zyStr.trim();
+      let isNeutral = false;
+
+      if (core.startsWith("˙")) {
+        isNeutral = true;
+        core = core.slice(1);
+      } else if (core.endsWith("˙")) {
+        isNeutral = true;
+        core = core.slice(0, -1);
+      }
+
+      let toneMark = "";
+      const lastChar = core.slice(-1);
+      if (["ˊ", "ˇ", "ˋ"].includes(lastChar)) {
+        toneMark = lastChar;
+        core = core.slice(0, -1);
+      }
+
+      const chars = Array.from(core);
+      if (chars.length === 0) return "";
+
+      let html = `<span class="zy-bopomofo">`;
+      if (isNeutral) {
+        html += `<span class="zy-neutral" aria-hidden="true"></span>`;
+      }
+
+      chars.forEach((sym, idx) => {
+        const isLast = (idx === chars.length - 1);
+        if (isLast && toneMark) {
+          html += `<span class="zy-syllable-row">${sym}<span class="zy-tone">${toneMark}</span></span>`;
+        } else {
+          html += `<span class="zy-syllable-row">${sym}</span>`;
+        }
+      });
+
+      html += `</span>`;
+      return html;
+    }
+
+    function toZhuyinHtml(rawText) {
+      if (!rawText) return "";
+      const text = String(rawText);
+
+      let pyArray = [];
+      try {
+        pyArray = pinyin(text, { toneType: "num", type: "array", nonZh: "spaced" });
+      } catch (e) {
+        return escapeHtml(text);
+      }
+
+      const zyList = pyArray.map((py, idx) => {
+        const ch = text[idx];
+        if (ch === "麼") return "˙ㄇㄜ";
+        if (/[\u4e00-\u9fa5]/.test(ch)) {
+          return singlePinyinToZhuyin(py);
+        }
+        return "";
+      });
+
+      for (const [word, overrideZys] of Object.entries(TW_WORD_OVERRIDES)) {
+        let searchPos = 0;
+        while ((searchPos = text.indexOf(word, searchPos)) !== -1) {
+          for (let k = 0; k < overrideZys.length; k++) {
+            zyList[searchPos + k] = overrideZys[k];
+          }
+          searchPos += word.length;
+        }
+      }
+
+      let resultHtml = "";
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const safeCh = escapeHtml(ch);
+        if (/[\u4e00-\u9fa5]/.test(ch) && zyList[i]) {
+          resultHtml += `<span class="zy-box"><span class="zy-char">${safeCh}</span>${buildRightSideBopomofoHtml(zyList[i])}</span>`;
+        } else {
+          resultHtml += safeCh;
+        }
+      }
+      return resultHtml;
+    }
+
+    const zhuyinBtn = document.getElementById('btnToggleZhuyin');
+    zhuyinBtn.addEventListener('click', () => {
+      const isActive = document.body.classList.toggle('zhuyin-active');
+      zhuyinBtn.textContent = isActive ? "ㄅㄆㄇ 注音：開啟" : "ㄅㄆㄇ 注音：關閉";
+      zhuyinBtn.classList.toggle('active', isActive);
+    });
+
+    function formatTimestamp(ts) {
+      if (!ts) return "";
+      const date = ts.toDate ? ts.toDate() : new Date(ts);
+      return date.toLocaleString('zh-TW', {
+        month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      });
+    }
+
     // =========================================================================
-    // 1. 登入守門員與角色自動分流
+    // 1. 登入守門員與角色/班級分流
     // =========================================================================
     onAuthStateChanged(auth, async (user) => {
       if (!user || !user.emailVerified) {
@@ -564,12 +848,17 @@
       currentUser = user;
       currentUserName = userData.name || "使用者";
       currentUserRole = userData.role || "student";
+      currentUserClassId = userData.classId || "";
+      currentUserClassName = userData.className || (currentUserClassId ? `${currentUserClassId} 班` : "未分班");
 
       document.getElementById('userNameDisplay').textContent = `｜ ${currentUserName}`;
+      const classBadge = document.getElementById('classTagBadge');
+      classBadge.classList.remove('hidden');
+      classBadge.textContent = currentUserRole === "admin" ? "全校管理員" : currentUserClassName;
+
       document.getElementById('mainWrapper').classList.remove('hidden');
 
       if (currentUserRole === "teacher" || currentUserRole === "admin") {
-        document.getElementById('roleBadge').classList.remove('hidden');
         document.getElementById('manageShortcutBtn').classList.remove('hidden');
         document.getElementById('teacherStatsZone').classList.remove('hidden');
         await initTeacherStatsZone();
@@ -580,7 +869,7 @@
     });
 
     // =========================================================================
-    // 【區域 B 邏輯】教師 / 管理員：統計每個測驗通過與未通過名單
+    // 【區域 B 邏輯】教師 / 管理員：依班級隔離統計通過與未通過名單
     // =========================================================================
     let statsQuizzesList = [];
     let allStudentsList = [];
@@ -589,28 +878,52 @@
 
     async function initTeacherStatsZone() {
       const container = document.getElementById('teacherStatsContainer');
+
+      if (currentUserRole === "teacher" && !currentUserClassId) {
+        container.innerHTML = `
+          <div style="background:#fef3c7; border:2px solid #fcd34d; color:#92400e; padding:20px; border-radius:14px; text-align:center; font-weight:bold;">
+            ⚠️ 您的帳號目前尚未指派班級，請聯繫管理員為您設定所屬班級後即可檢視全班測驗統計。
+          </div>`;
+        return;
+      }
+
       try {
-        const [quizzesSnap, usersSnap] = await Promise.all([
-          getDocs(collection(db, "newspaper_quizzes")),
-          getDocs(collection(db, "users"))
-        ]);
+        let quizzesPromise;
+        let usersPromise;
+
+        if (currentUserRole === "admin") {
+          document.getElementById('teacherStatsSubtitle').textContent = "管理員全校檢視模式（每頁顯示最多 10 份測驗）";
+          quizzesPromise = getDocs(collection(db, "newspaper_quizzes"));
+          usersPromise = getDocs(query(collection(db, "users"), where("role", "==", "student")));
+        } else {
+          document.getElementById('teacherStatsSubtitle').textContent = `【${currentUserClassName}】專屬測驗通過名單統計（每頁顯示最多 10 份測驗）`;
+          quizzesPromise = getDocs(query(
+            collection(db, "newspaper_quizzes"),
+            where("classId", "in", [currentUserClassId, "ALL"])
+          ));
+          usersPromise = getDocs(query(
+            collection(db, "users"),
+            where("role", "==", "student"),
+            where("classId", "==", currentUserClassId)
+          ));
+        }
+
+        const [quizzesSnap, usersSnap] = await Promise.all([quizzesPromise, usersPromise]);
 
         statsQuizzesList = [];
         quizzesSnap.forEach(docSnap => {
           statsQuizzesList.push({ id: docSnap.id, ...docSnap.data() });
         });
-        statsQuizzesList.sort((a, b) => {
-          const timeA = a.createdAt ? a.createdAt.toMillis() : 0;
-          const timeB = b.createdAt ? b.createdAt.toMillis() : 0;
-          return timeB - timeA;
-        });
+        statsQuizzesList.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
 
         allStudentsList = [];
         usersSnap.forEach(docSnap => {
           const u = docSnap.data();
-          if ((u.role || "student") === "student") {
-            allStudentsList.push({ uid: docSnap.id, name: u.name || "未命名學生", email: u.email || "" });
-          }
+          allStudentsList.push({
+            uid: docSnap.id,
+            name: u.name || "未命名學生",
+            classId: u.classId || ""
+          });
         });
         allStudentsList.sort((a, b) => a.name.localeCompare(b.name, 'zh-TW'));
 
@@ -640,7 +953,7 @@
       const paginationBar = document.getElementById('teacherPagination');
 
       if (statsQuizzesList.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding:30px; color:#64748b;">目前尚未建立任何周刊測驗，請先前往右上角「🛠️ 題庫管理」新增測驗。</div>`;
+        container.innerHTML = `<div style="text-align:center; padding:30px; color:#64748b;">目前尚未建立任何測驗，請先前往右上角「🛠️ 題庫管理」新增測驗。</div>`;
         paginationBar.classList.add('hidden');
         return;
       }
@@ -655,12 +968,16 @@
       container.innerHTML = "";
 
       pageQuizzes.forEach(quiz => {
+        const targetStudents = (quiz.classId && quiz.classId !== "ALL")
+          ? allStudentsList.filter(s => s.classId === quiz.classId)
+          : allStudentsList;
+
         const quizRecords = allRecordsByQuiz[quiz.id] || {};
         const passedList = [];
         const failedAttemptedList = [];
         const unattemptedList = [];
 
-        allStudentsList.forEach(student => {
+        targetStudents.forEach(student => {
           const rec = quizRecords[student.uid];
           if (!rec) {
             unattemptedList.push(student);
@@ -673,6 +990,9 @@
 
         const totalNotPassed = failedAttemptedList.length + unattemptedList.length;
         const isPub = quiz.published === true;
+        const classLabel = !quiz.classId
+          ? "⚠️ 未指定班級"
+          : (quiz.classId === "ALL" ? "🌐 全校共用" : `🏫 ${quiz.classId} 班`);
 
         const card = document.createElement('div');
         card.className = "stat-card";
@@ -680,6 +1000,7 @@
           <div class="stat-card-header">
             <div>
               <span class="quiz-issue">${escapeHtml(quiz.issue)}</span>
+              <span class="pill-class-tag">${escapeHtml(classLabel)}</span>
               ${!isPub ? '<span class="pill-draft">📝 草稿未上架</span>' : ''}
               <h3 class="quiz-title" style="margin-top:4px;">${escapeHtml(quiz.title)}</h3>
               <div class="stat-badges">
@@ -779,7 +1100,7 @@
     });
 
     // =========================================================================
-    // 【區域 A 邏輯】學生端：緊湊橫向清單渲染與測驗邏輯
+    // 【區域 A 邏輯】學生端：只載入「自己班級」或「全校共用 (ALL)」的已發布題目
     // =========================================================================
     let publishedQuizzes = [];
     let studentCurrentPage = 1;
@@ -798,6 +1119,15 @@
     }
 
     async function initStudentZone() {
+      const container = document.getElementById('quizListContainer');
+      if (!currentUserClassId) {
+        container.innerHTML = `
+          <div style="background:#fef3c7; border:2px solid #fcd34d; color:#92400e; padding:20px; border-radius:14px; text-align:center; font-weight:bold;">
+            🌱 你目前尚未分配班級喔！請告訴老師或管理員幫你設定班級，設定完成後就能開始挑戰啦！
+          </div>`;
+        return;
+      }
+
       await Promise.all([loadPublishedQuizzes(), loadUserQuizRecords()]);
       studentCurrentPage = 1;
       renderStudentQuizList();
@@ -806,18 +1136,16 @@
     async function loadPublishedQuizzes() {
       publishedQuizzes = [];
       try {
-        const snap = await getDocs(collection(db, "newspaper_quizzes"));
+        const q = query(
+          collection(db, "newspaper_quizzes"),
+          where("classId", "in", [currentUserClassId, "ALL"]),
+          where("published", "==", true)
+        );
+        const snap = await getDocs(q);
         snap.forEach(docSnap => {
-          const data = docSnap.data();
-          if (data.published === true) {
-            publishedQuizzes.push({ id: docSnap.id, ...data });
-          }
+          publishedQuizzes.push({ id: docSnap.id, ...docSnap.data() });
         });
-        publishedQuizzes.sort((a, b) => {
-          const timeA = a.createdAt ? a.createdAt.toMillis() : 0;
-          const timeB = b.createdAt ? b.createdAt.toMillis() : 0;
-          return timeB - timeA;
-        });
+        publishedQuizzes.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
       } catch (error) {
         console.error("載入測驗清單失敗：", error);
       }
@@ -879,7 +1207,7 @@
           <div class="quiz-meta">
             <div class="quiz-title-group">
               <span class="quiz-issue">${escapeHtml(quiz.issue)}</span>
-              <h3 class="quiz-title">${escapeHtml(quiz.title)}</h3>
+              <h3 class="quiz-title">${toZhuyinHtml(quiz.title)}</h3>
             </div>
             ${statusHtml}
           </div>
@@ -938,7 +1266,7 @@
       const qData = activeQuiz.questions[currentQuestionIdx];
 
       document.getElementById('qIndex').textContent = currentQuestionIdx + 1;
-      document.getElementById('questionText').textContent = `${currentQuestionIdx + 1}. ${qData.q}`;
+      document.getElementById('questionText').innerHTML = `${currentQuestionIdx + 1}. ${toZhuyinHtml(qData.q)}`;
       document.getElementById('feedbackBanner').textContent = "請點選一個答案";
       document.getElementById('feedbackBanner').style.color = "#64748b";
       document.getElementById('btnNextQuestion').classList.add('hidden');
@@ -951,7 +1279,7 @@
         btn.className = "option-btn";
         btn.innerHTML = `
           <span class="option-label">${optionLabels[idx]}</span>
-          <span>${escapeHtml(optText)}</span>
+          <span>${toZhuyinHtml(optText)}</span>
         `;
         btn.addEventListener('click', () => {
           selectedOptionIdx = idx;
@@ -1000,7 +1328,7 @@
       }
     });
 
-async function finishQuiz() {
+    async function finishQuiz() {
       const totalQ = activeQuiz.questions.length;
       const scorePercent = Math.round((correctCount / totalQ) * 100);
       const isPassedNow = scorePercent >= 80;
@@ -1040,7 +1368,6 @@ async function finishQuiz() {
         const prevBestScore = Number(prevRecord.bestScore) || 0;
         const prevAttemptCount = Number(prevRecord.attemptCount) || 0;
 
-        // 確保所有欄位皆無 undefined（Firestore 不允許寫入 undefined）
         const cleanDetails = currentAttemptDetails.map(item => ({
           questionIndex: Number(item.questionIndex) || 0,
           questionText: String(item.questionText || ""),
@@ -1060,6 +1387,7 @@ async function finishQuiz() {
 
         const updatePayload = {
           quizId: quizId,
+          classId: String(currentUserClassId || ""),
           issue: String(activeQuiz.issue || "未設定期數"),
           title: String(activeQuiz.title || "未命名測驗"),
           studentName: String(currentUserName || "同學"),
@@ -1091,6 +1419,7 @@ async function finishQuiz() {
         saveStatusEl.textContent = `⚠️ 儲存失敗：${error.message}`;
       }
     }
+
     document.getElementById('btnBackToList').addEventListener('click', async () => {
       switchStudentView('listView');
       document.getElementById('quizListContainer').innerHTML = 
